@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LP Builder — Harmer Framework</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,sans-serif;background:#f8f8f6;color:#1a1a1a;min-height:100vh}
+:root{
+  --amber:#BA7517;--amber-l:#FAEEDA;--amber-b:#EF9F27;
+  --blue:#185FA5;--blue-l:#E6F1FB;--blue-b:#378ADD;
+  --teal:#0F6E56;--teal-l:#E1F5EE;--teal-b:#1D9E75;
+  --purple:#534AB7;--purple-l:#EEEDFE;--purple-b:#7F77DD;
+  --green:#3B6D11;--green-l:#EAF3DE;--green-b:#639922;
+  --coral:#993C1D;--coral-l:#FAECE7;--coral-b:#D85A30;
+  --red:#A32D2D;--red-l:#FCEBEB;--red-b:#E24B4A;
+  --indigo:#2D3A8C;--indigo-l:#ECEFFE;--indigo-b:#5B6BD5;
+}
+.app{display:grid;grid-template-columns:300px 1fr;min-height:100vh}
+.sidebar{background:#fff;border-right:0.5px solid #e0e0e0;padding:20px;overflow-y:auto;position:sticky;top:0;height:100vh}
+.main{padding:24px;overflow-y:auto;max-height:100vh}
+.logo{font-size:15px;font-weight:600;color:#1a1a1a;margin-bottom:4px}
+.logo-sub{font-size:11px;color:#888;margin-bottom:20px}
+.section-label{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:#888;margin:16px 0 8px}
+.step-nav{display:flex;flex-direction:column;gap:4px}
+.step-btn{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:8px;border:none;background:none;cursor:pointer;text-align:left;width:100%;font-size:13px;color:#444;transition:background .15s}
+.step-btn:hover{background:#f5f5f3}
+.step-btn.active{background:var(--blue-l);color:var(--blue);font-weight:500}
+.step-btn.done{color:var(--teal)}
+.step-btn.traccia-btn.active{background:var(--indigo-l);color:var(--indigo)}
+.step-num{width:22px;height:22px;border-radius:50%;border:1.5px solid currentColor;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:600;flex-shrink:0}
+.step-btn.done .step-num{background:var(--teal);border-color:var(--teal);color:#fff}
+.step-btn.active .step-num{background:var(--blue);border-color:var(--blue);color:#fff}
+.step-btn.traccia-btn.active .step-num{background:var(--indigo);border-color:var(--indigo);color:#fff}
+.book-zone{margin-top:4px;border:1.5px dashed #ccc;border-radius:8px;padding:12px;text-align:center;cursor:pointer;transition:border-color .2s;background:#fafaf8}
+.book-zone:hover{border-color:var(--blue-b);background:var(--blue-l)}
+.book-zone.has-content{border-color:var(--teal-b);background:var(--teal-l);border-style:solid}
+.book-title{font-size:12px;color:#555;margin-top:6px;line-height:1.4}
+.book-name{font-size:11px;font-weight:600;color:var(--teal);margin-top:4px;word-break:break-all}
+textarea.book-text{width:100%;min-height:80px;resize:vertical;font-size:11px;padding:8px;border:0.5px solid #ddd;border-radius:6px;background:#fff;color:#333;margin-top:8px;line-height:1.5}
+.panel{display:none}
+.panel.active{display:block}
+.panel-title{font-size:20px;font-weight:600;margin-bottom:4px;color:#1a1a1a}
+.panel-sub{font-size:13px;color:#666;margin-bottom:20px;line-height:1.6}
+.card{background:#fff;border:0.5px solid #e0e0e0;border-radius:12px;padding:16px 18px;margin-bottom:14px}
+.card-title{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;margin-bottom:10px}
+.field-label{font-size:12px;color:#666;margin-bottom:5px;margin-top:12px;display:block}
+.field-label:first-of-type{margin-top:0}
+input[type=text],select,textarea{width:100%;padding:9px 11px;border:0.5px solid #ddd;border-radius:8px;font-size:13px;background:#fff;color:#1a1a1a;transition:border-color .2s;outline:none;font-family:inherit}
+input[type=text]:focus,select:focus,textarea:focus{border-color:var(--blue-b)}
+textarea{resize:vertical;min-height:60px;line-height:1.5}
+select{cursor:pointer}
+.pill-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.pill{padding:4px 12px;border-radius:20px;font-size:12px;font-weight:500;cursor:pointer;border:1.5px solid transparent;transition:all .15s;user-select:none}
+.pill.selected-blue{background:var(--blue-l);color:var(--blue);border-color:var(--blue-b)}
+.pill.selected-teal{background:var(--teal-l);color:var(--teal);border-color:var(--teal-b)}
+.pill.selected-green{background:var(--green-l);color:var(--green);border-color:var(--green-b)}
+.pill.selected-coral{background:var(--coral-l);color:var(--coral);border-color:var(--coral-b)}
+.pill.selected-purple{background:var(--purple-l);color:var(--purple);border-color:var(--purple-b)}
+.pill.selected-amber{background:var(--amber-l);color:var(--amber);border-color:var(--amber-b)}
+.pill.unselected{background:#f5f5f3;color:#555;border-color:#e0e0e0}
+.pill:hover{opacity:.85}
+.rule-amber{background:var(--amber-l);color:#5a3a00;border-left:3px solid var(--amber-b);padding:10px 14px;border-radius:8px;font-size:12px;line-height:1.6;margin-top:10px}
+.rule-blue{background:var(--blue-l);color:#0a2f5a;border-left:3px solid var(--blue-b);padding:10px 14px;border-radius:8px;font-size:12px;line-height:1.6;margin-top:10px}
+.rule-teal{background:var(--teal-l);color:#03302a;border-left:3px solid var(--teal-b);padding:10px 14px;border-radius:8px;font-size:12px;line-height:1.6;margin-top:10px}
+.rule-purple{background:var(--purple-l);color:#26215c;border-left:3px solid var(--purple-b);padding:10px 14px;border-radius:8px;font-size:12px;line-height:1.6;margin-top:10px}
+.rule-green{background:var(--green-l);color:#173404;border-left:3px solid var(--green-b);padding:10px 14px;border-radius:8px;font-size:12px;line-height:1.6;margin-top:10px}
+.rule-coral{background:var(--coral-l);color:#4a1b0c;border-left:3px solid var(--coral-b);padding:10px 14px;border-radius:8px;font-size:12px;line-height:1.6;margin-top:10px}
+.rule-indigo{background:var(--indigo-l);color:#141a4a;border-left:3px solid var(--indigo-b);padding:10px 14px;border-radius:8px;font-size:12px;line-height:1.6;margin-top:10px}
+.ai-box{background:#fff;border:0.5px solid #e0e0e0;border-radius:12px;overflow:hidden;margin-bottom:14px}
+.ai-header{padding:12px 16px;font-size:12px;font-weight:600;display:flex;align-items:center;gap:8px;background:#fafaf8;border-bottom:0.5px solid #eeeeec}
+.ai-dot{width:8px;height:8px;border-radius:50%;background:var(--blue-b);flex-shrink:0}
+.ai-dot.thinking{animation:pulse 1s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+.ai-body{padding:14px 16px;font-size:13px;line-height:1.7;color:#333;min-height:60px;white-space:pre-wrap}
+.ai-body.empty{color:#aaa;font-style:italic}
+.btn{padding:9px 18px;border-radius:8px;font-size:13px;font-weight:500;cursor:pointer;border:0.5px solid;transition:all .15s;display:inline-flex;align-items:center;gap:6px}
+.btn-primary{background:var(--blue-b);color:#fff;border-color:var(--blue-b)}
+.btn-primary:hover{background:var(--blue);border-color:var(--blue)}
+.btn-outline{background:#fff;color:#444;border-color:#ccc}
+.btn-outline:hover{background:#f5f5f3}
+.btn-ai{background:var(--purple-l);color:var(--purple);border-color:var(--purple-b)}
+.btn-ai:hover{background:var(--purple-b);color:#fff}
+.btn-success{background:var(--teal-b);color:#fff;border-color:var(--teal-b)}
+.btn-success:hover{background:var(--teal);border-color:var(--teal)}
+.btn-indigo{background:var(--indigo-l);color:var(--indigo);border-color:var(--indigo-b)}
+.btn-indigo:hover{background:var(--indigo);color:#fff}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.traccia-textarea{width:100%;min-height:140px;resize:vertical;padding:12px 14px;border:1.5px solid var(--indigo-b);border-radius:10px;font-size:13px;line-height:1.7;background:var(--indigo-l);color:#1a1a1a;font-family:inherit;outline:none;transition:border-color .2s}
+.traccia-textarea:focus{border-color:var(--indigo);background:#fff}
+.traccia-textarea::placeholder{color:#9090bb}
+.upload-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.upload-slot{border:1.5px dashed #ccc;border-radius:8px;padding:10px 12px;cursor:pointer;transition:all .2s;background:#fafaf8;display:flex;align-items:center;gap:10px;font-size:12px;color:#666}
+.upload-slot:hover{border-color:var(--blue-b);background:var(--blue-l);color:var(--blue)}
+.upload-slot.loaded{border-color:var(--teal-b);background:var(--teal-l);color:var(--teal);border-style:solid}
+.draft-chain{display:grid;gap:8px;margin-top:4px}
+.chain-row{display:flex;align-items:flex-start;gap:10px;padding:10px 12px;border-radius:8px;border:0.5px solid #e0e0e0;background:#fff;font-size:12px;line-height:1.5}
+.chain-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;min-width:110px;flex-shrink:0}
+.chain-value{color:#333;flex:1}
+.chain-row.c-func{border-color:var(--amber-b);background:var(--amber-l)}.chain-row.c-func .chain-label{color:var(--amber)}
+.chain-row.c-act{border-color:var(--coral-b);background:var(--coral-l)}.chain-row.c-act .chain-label{color:var(--coral)}
+.chain-row.c-skills{border-color:var(--blue-b);background:var(--blue-l)}.chain-row.c-skills .chain-label{color:var(--blue)}
+.chain-row.c-sys{border-color:var(--teal-b);background:var(--teal-l)}.chain-row.c-sys .chain-label{color:var(--teal)}
+.chain-row.c-esa{border-color:var(--purple-b);background:var(--purple-l);flex-direction:column;gap:4px}.chain-row.c-esa .chain-label{color:var(--purple)}
+.chain-arrow{text-align:center;color:#aaa;font-size:18px;line-height:1}
+.lp-block{border-radius:10px;padding:12px 14px;margin-bottom:10px;border:0.5px solid}
+.lp-block-title{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;margin-bottom:6px}
+.lp-block-content{font-size:12px;line-height:1.6;color:#444}
+.lp-E{background:var(--amber-l);border-color:var(--amber-b)}.lp-E .lp-block-title{color:var(--amber)}
+.lp-SI{background:var(--blue-l);border-color:var(--blue-b)}.lp-SI .lp-block-title{color:var(--blue)}
+.lp-SS{background:var(--purple-l);border-color:var(--purple-b)}.lp-SS .lp-block-title{color:var(--purple)}
+.lp-AP{background:var(--green-l);border-color:var(--green-b)}.lp-AP .lp-block-title{color:var(--green)}
+.lp-AT{background:var(--teal-l);border-color:var(--teal-b)}.lp-AT .lp-block-title{color:var(--teal)}
+.check-row{display:flex;align-items:flex-start;gap:8px;padding:6px 0;border-bottom:0.5px solid #f0f0ee;font-size:12px}
+.check-row:last-child{border-bottom:none}
+.check-icon{width:16px;height:16px;border-radius:50%;flex-shrink:0;margin-top:1px;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700}
+.check-ok{background:var(--teal-l);color:var(--teal);border:1.5px solid var(--teal-b)}
+.check-warn{background:var(--amber-l);color:var(--amber);border:1.5px solid var(--amber-b)}
+.tab-row{display:flex;gap:0;border-bottom:0.5px solid #e0e0e0;margin-bottom:16px}
+.tab{padding:8px 16px;font-size:12px;font-weight:500;cursor:pointer;border-bottom:2px solid transparent;color:#888;transition:all .15s}
+.tab.active{color:var(--blue);border-bottom-color:var(--blue-b)}
+.progress-bar{height:3px;background:#e0e0e0;border-radius:2px;margin-bottom:20px;overflow:hidden}
+.progress-fill{height:100%;background:var(--blue-b);border-radius:2px;transition:width .4s ease}
+.badge-new{display:inline-block;background:var(--indigo);color:#fff;font-size:9px;font-weight:700;padding:2px 6px;border-radius:20px;letter-spacing:.05em;margin-left:4px;vertical-align:middle}
+@media(max-width:700px){.app{grid-template-columns:1fr}.sidebar{position:static;height:auto}.upload-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="app">
+<div class="sidebar">
+  <div class="logo">LP Builder</div>
+  <div class="logo-sub">Harmer Framework &bull; Anti-panico</div>
+  <div class="section-label">Steps</div>
+  <div class="step-nav" id="step-nav">
+    <button class="step-btn traccia-btn active" data-step="-1" onclick="goStep(-1)">
+      <span class="step-num">✦</span>Traccia d'esame <span class="badge-new">NEW</span>
+    </button>
+    <button class="step-btn" data-step="0" onclick="goStep(0)"><span class="step-num">1</span>Function Goal</button>
+    <button class="step-btn" data-step="1" onclick="goStep(1)"><span class="step-num">2</span>Communication Act</button>
+    <button class="step-btn" data-step="2" onclick="goStep(2)"><span class="step-num">3</span>Skills &amp; Systems</button>
+    <button class="step-btn" data-step="3" onclick="goStep(3)"><span class="step-num">4</span>ESA Phases</button>
+    <button class="step-btn" data-step="4" onclick="goStep(4)"><span class="step-num">5</span>LP Review</button>
+  </div>
+  <div class="section-label">Materiali aggiuntivi</div>
+  <div class="book-zone" id="book-zone" onclick="document.getElementById('book-file').click()">
+    <svg width="20" height="20" viewBox="0 0 20 20" fill="none" style="opacity:.4"><rect x="3" y="2" width="14" height="16" rx="2" stroke="currentColor" stroke-width="1.5"/><line x1="7" y1="7" x2="13" y2="7" stroke="currentColor" stroke-width="1.2"/><line x1="7" y1="10" x2="13" y2="10" stroke="currentColor" stroke-width="1.2"/></svg>
+    <div class="book-title">Carica testo dal libro<br><span style="font-size:10px;color:#aaa">.txt / immagine</span></div>
+    <input type="file" id="book-file" style="display:none" accept=".txt,image/*" onchange="handleFile(event)">
+  </div>
+  <div id="book-name-display"></div>
+  <div class="section-label">Oppure incolla testo</div>
+  <textarea class="book-text" id="book-paste" placeholder="Incolla qui un brano dal libro..." rows="5" oninput="updateBookContent()"></textarea>
+  <div style="margin-top:16px">
+    <button class="btn btn-outline" style="width:100%;font-size:12px" onclick="resetAll()">Ricomincia da capo</button>
+  </div>
+</div>
+
+<div class="main">
+  <div class="progress-bar"><div class="progress-fill" id="progress" style="width:0%"></div></div>
+
+  <!-- STEP TRACCIA -->
+  <div class="panel active" id="panel--1">
+    <div class="panel-title">✦ Traccia d'esame</div>
+    <div class="panel-sub">Incolla la traccia ricevuta — testo, parole chiave o istruzioni. L'AI genererà automaticamente un primo LP completo da affinare nei passi successivi.</div>
+
+    <div class="card" style="border:1.5px solid var(--indigo-b)">
+      <div class="card-title" style="color:var(--indigo)">Testo della traccia</div>
+      <label class="field-label" style="margin-top:0">Incolla il testo completo — titolo, parole chiave, brano, istruzioni:</label>
+      <textarea class="traccia-textarea" id="traccia-input" placeholder='Es: «Social media and teenagers. Design a lesson for a B1 class. Include a reading text, grammar focus on present perfect, and a final writing task.»&#10;&#10;Oppure anche solo: «past simple — email — B1 — liceo classico»'></textarea>
+      <div class="rule-indigo">
+        <strong>Cosa puoi incollare:</strong> testo completo della traccia &bull; parole chiave &bull; titolo unità &bull; indicazioni del docente &bull; qualsiasi combinazione
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title" style="color:var(--indigo)">Materiali allegati <span style="font-weight:400;font-size:11px;text-transform:none;letter-spacing:0">(opzionale — carica testi, brani, immagini forniti con la traccia)</span></div>
+      <div class="upload-grid">
+        <div class="upload-slot" id="slot-1" onclick="document.getElementById('tf1').click()">
+          <svg width="14" height="14" viewBox="0 0 20 20" fill="none"><rect x="3" y="2" width="14" height="16" rx="2" stroke="currentColor" stroke-width="1.5"/><line x1="7" y1="7" x2="13" y2="7" stroke="currentColor" stroke-width="1.2"/></svg>
+          <span id="sl1">Testo / brano principale</span>
+          <input type="file" id="tf1" style="display:none" accept=".txt,image/*" onchange="handleTracciaFile(event,1)">
+        </div>
+        <div class="upload-slot" id="slot-2" onclick="document.getElementById('tf2').click()">
+          <svg width="14" height="14" viewBox="0 0 20 20" fill="none"><rect x="3" y="2" width="14" height="16" rx="2" stroke="currentColor" stroke-width="1.5"/><line x1="7" y1="7" x2="13" y2="7" stroke="currentColor" stroke-width="1.2"/></svg>
+          <span id="sl2">Materiale grammaticale</span>
+          <input type="file" id="tf2" style="display:none" accept=".txt,image/*" onchange="handleTracciaFile(event,2)">
+        </div>
+        <div class="upload-slot" id="slot-3" onclick="document.getElementById('tf3').click()">
+          <svg width="14" height="14" viewBox="0 0 20 20" fill="none"><rect x="3" y="2" width="14" height="16" rx="2" stroke="currentColor" stroke-width="1.5"/><line x1="7" y1="7" x2="13" y2="7" stroke="currentColor" stroke-width="1.2"/></svg>
+          <span id="sl3">Immagini / altro</span>
+          <input type="file" id="tf3" style="display:none" accept=".txt,image/*" onchange="handleTracciaFile(event,3)">
+        </div>
+        <div class="upload-slot" id="slot-4" onclick="document.getElementById('tf4').click()">
+          <svg width="14" height="14" viewBox="0 0 20 20" fill="none"><rect x="3" y="2" width="14" height="16" rx="2" stroke="currentColor" stroke-width="1.5"/><line x1="7" y1="7" x2="13" y2="7" stroke="currentColor" stroke-width="1.2"/></svg>
+          <span id="sl4">Dispense / note</span>
+          <input type="file" id="tf4" style="display:none" accept=".txt,image/*" onchange="handleTracciaFile(event,4)">
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title" style="color:var(--indigo)">Contesto classe <span style="font-weight:400;font-size:11px;text-transform:none;letter-spacing:0">(aiuta l'AI a calibrare il LP)</span></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:4px">
+        <div><label class="field-label" style="margin-top:0">Livello CEFR</label>
+          <select id="ctx-level"><option value="">Non specificato</option><option>A1</option><option>A2</option><option>B1</option><option>B2</option><option>C1</option></select></div>
+        <div><label class="field-label" style="margin-top:0">Tipo di scuola</label>
+          <select id="ctx-school"><option value="">Non specificato</option><option>Liceo classico</option><option>Liceo scientifico</option><option>Liceo linguistico</option><option>Istituto tecnico</option><option>Scuola media</option></select></div>
+        <div><label class="field-label" style="margin-top:0">Età studenti</label>
+          <select id="ctx-age"><option value="">Non specificato</option><option>11-13 anni</option><option>14-16 anni</option><option>16-18 anni</option><option>Adulti</option></select></div>
+        <div><label class="field-label" style="margin-top:0">Durata lezione</label>
+          <select id="ctx-duration"><option value="">Non specificato</option><option>50 minuti</option><option>60 minuti</option><option>90 minuti</option><option>2 ore</option></select></div>
+      </div>
+    </div>
+
+    <div class="ai-box" style="border-color:var(--indigo-b)">
+      <div class="ai-header" style="background:var(--indigo-l)">
+        <span class="ai-dot" id="dot-traccia" style="background:var(--indigo-b)"></span>
+        Generazione LP bozza — AI Harmer
+      </div>
+      <div class="ai-body empty" id="ai-traccia">Inserisci la traccia e premi "Genera LP bozza" — riceverai un primo percorso completo Function→Act→ESA da usare come punto di partenza.</div>
+    </div>
+
+    <div id="draft-chain-container" style="display:none">
+      <div class="card" style="border-color:var(--indigo-b)">
+        <div class="card-title" style="color:var(--indigo)">📋 LP Bozza — catena derivativa generata</div>
+        <div class="draft-chain" id="draft-chain"></div>
+        <div class="rule-indigo"><strong>Questo è un punto di partenza.</strong> Usa i passi 1–5 per affinare ogni elemento. I campi sono stati pre-compilati con questa bozza.</div>
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn btn-indigo" id="btn-genera" onclick="generaLPBozza()" style="font-size:14px;padding:11px 22px">✦ Genera LP bozza dalla traccia</button>
+      <button class="btn btn-primary" id="btn-go-step1" onclick="goStep(0)" style="display:none">Affina il LP — Step 1 →</button>
+    </div>
+  </div>
+
+  <!-- STEP 0: Function Goal -->
+  <div class="panel" id="panel-0">
+    <div class="panel-title">Step 1 — Function Goal</div>
+    <div class="panel-sub">Il punto di partenza. Completa la frase con un verbo comunicativo. NON usare "know" o "understand".</div>
+    <div class="card">
+      <div class="card-title" style="color:var(--amber)">Tipo di tema ricevuto</div>
+      <div class="pill-row" id="topic-type-pills">
+        <span class="pill unselected" onclick="selectPill(this,'topic-type','grammatical')">Grammaticale</span>
+        <span class="pill unselected" onclick="selectPill(this,'topic-type','cultural')">Culturale</span>
+        <span class="pill unselected" onclick="selectPill(this,'topic-type','mixed')">Misto</span>
+      </div>
+      <div id="topic-hint" class="rule-amber" style="display:none;margin-top:10px"></div>
+    </div>
+    <div class="card">
+      <div class="card-title" style="color:var(--amber)">Il tema / titolo ricevuto</div>
+      <input type="text" id="topic-input" placeholder="Es: past simple, cyberbullying, teenagers and social media..." />
+    </div>
+    <div class="card">
+      <div class="card-title" style="color:var(--amber)">Function Goal</div>
+      <label class="field-label">Students will be able to...</label>
+      <div style="display:flex;gap:8px;align-items:center">
+        <select id="func-verb" style="width:190px">
+          <option value="">scegli verbo</option>
+          <option>describe</option><option>narrate</option><option>express opinions</option>
+          <option>give advice</option><option>compare</option><option>request information</option>
+          <option>explain</option><option>argue</option><option>identify</option>
+        </select>
+        <input type="text" id="func-completion" placeholder="...in spoken/written English using..." style="flex:1" />
+      </div>
+      <div class="rule-amber">NO "know the past simple" → SÌ "narrate a past event in a written email"</div>
+    </div>
+    <div class="ai-box">
+      <div class="ai-header"><span class="ai-dot" id="dot-0"></span>Assistente Harmer</div>
+      <div class="ai-body empty" id="ai-0">Premi "Analizza con AI" per ricevere feedback sul Function Goal.</div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-ai" onclick="analyzeStep(0)">Analizza con AI</button>
+      <button class="btn btn-outline" onclick="goStep(-1)">← Traccia</button>
+      <button class="btn btn-primary" onclick="nextStep(0)">Avanti →</button>
+    </div>
+  </div>
+
+  <!-- STEP 1: Communication Act -->
+  <div class="panel" id="panel-1">
+    <div class="panel-title">Step 2 — Communication Act</div>
+    <div class="panel-sub">Scrivi la frase esatta che lo studente produrrà. Da questa frase derivano Skills e Systems.</div>
+    <div class="card">
+      <div class="card-title" style="color:var(--coral)">L'atto comunicativo concreto</div>
+      <label class="field-label">Frase esempio (in inglese) che lo studente dirà o scriverà:</label>
+      <textarea id="comm-act" rows="3" placeholder='"Last weekend I went to the seaside with my family. We had a picnic and went sailing."&#10;"I think TikTok is more addictive than Instagram because..."'></textarea>
+      <div class="rule-coral">Se non riesci a scrivere questa frase → torna al Function Goal. Questa frase ti dice: scritta o orale? (Skill) + quale grammar? (System)</div>
+    </div>
+    <div class="card">
+      <div class="card-title" style="color:var(--coral)">L'Act è...</div>
+      <div class="pill-row" id="act-mode-pills">
+        <span class="pill unselected" onclick="selectPill(this,'act-mode','written')">Scritto (email, paragrafo)</span>
+        <span class="pill unselected" onclick="selectPill(this,'act-mode','oral')">Orale (debate, presentazione)</span>
+        <span class="pill unselected" onclick="selectPill(this,'act-mode','both')">Entrambi</span>
+      </div>
+    </div>
+    <div class="ai-box">
+      <div class="ai-header"><span class="ai-dot" id="dot-1"></span>Assistente Harmer</div>
+      <div class="ai-body empty" id="ai-1">Inserisci il Communication Act e premi Analizza.</div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-ai" onclick="analyzeStep(1)">Analizza con AI</button>
+      <button class="btn btn-outline" onclick="goStep(0)">← Indietro</button>
+      <button class="btn btn-primary" onclick="nextStep(1)">Avanti →</button>
+    </div>
+  </div>
+
+  <!-- STEP 2: Skills & Systems -->
+  <div class="panel" id="panel-2">
+    <div class="panel-title">Step 3 — Skills &amp; Systems</div>
+    <div class="panel-sub">Seleziona le skills (derivale dall'Act) e i sistemi linguistici (letti dalla frase dell'Act).</div>
+    <div class="card">
+      <div class="card-title" style="color:var(--blue)">Skills coinvolte (almeno 3)</div>
+      <div class="pill-row" id="skills-pills">
+        <span class="pill unselected" onclick="toggleSkill(this,'Reading')">Reading</span>
+        <span class="pill unselected" onclick="toggleSkill(this,'Listening')">Listening</span>
+        <span class="pill unselected" onclick="toggleSkill(this,'Speaking')">Speaking</span>
+        <span class="pill unselected" onclick="toggleSkill(this,'Writing')">Writing</span>
+      </div>
+      <div id="skills-hint" style="display:none" class="rule-blue"></div>
+    </div>
+    <div class="card">
+      <div class="card-title" style="color:var(--blue)">STUDY input — skill principale</div>
+      <div class="pill-row" id="study-input-pills">
+        <span class="pill unselected" onclick="selectPill(this,'study-input','reading')">Reading (default)</span>
+        <span class="pill unselected" onclick="selectPill(this,'study-input','listening')">Listening</span>
+        <span class="pill unselected" onclick="selectPill(this,'study-input','reading+listening')">Reading + Listening</span>
+      </div>
+      <div class="rule-blue">Act scritto? → Reading. Grammar da analizzare? → sempre Reading. Act orale + no grammar? → Listening possibile.</div>
+    </div>
+    <div class="card">
+      <div class="card-title" style="color:var(--teal)">Language Systems</div>
+      <label class="field-label">Grammar nell'Act:</label>
+      <input type="text" id="grammar-sys" placeholder="Es: past simple regular + irregular, time expressions" />
+      <label class="field-label">Vocabulary nell'Act:</label>
+      <input type="text" id="vocab-sys" placeholder="Es: emotions vocabulary, online safety lexis" />
+      <div class="rule-teal">Scegli SOLO ciò che è nella frase dell'Act. Non aggiungere grammar extra.</div>
+    </div>
+    <div class="ai-box">
+      <div class="ai-header"><span class="ai-dot" id="dot-2"></span>Assistente Harmer</div>
+      <div class="ai-body empty" id="ai-2">Premi Analizza per verificare la coerenza tra Act, Skills e Systems.</div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-ai" onclick="analyzeStep(2)">Analizza con AI</button>
+      <button class="btn btn-outline" onclick="goStep(1)">← Indietro</button>
+      <button class="btn btn-primary" onclick="nextStep(2)">Avanti →</button>
+    </div>
+  </div>
+
+  <!-- STEP 3: ESA Phases -->
+  <div class="panel" id="panel-3">
+    <div class="panel-title">Step 4 — ESA Phases</div>
+    <div class="panel-sub">Definisci le attività per ogni fase ESA.</div>
+    <div class="tab-row">
+      <div class="tab active" onclick="switchTab(this,'engage')">E — ENGAGE</div>
+      <div class="tab" onclick="switchTab(this,'study-in')">S — STUDY input</div>
+      <div class="tab" onclick="switchTab(this,'study-sys')">S — STUDY system</div>
+      <div class="tab" onclick="switchTab(this,'activate')">A — ACTIVATE</div>
+    </div>
+    <div id="tab-engage">
+      <div class="rule-amber">ENGAGE — Skill: Speaking. Prima del testo, senza testo. Nessuna struttura nuova. Nessuna correzione. 10-15 min.</div>
+      <div class="card">
+        <div class="card-title" style="color:var(--amber)">Attività ENGAGE</div>
+        <label class="field-label">Skill per ENGAGE:</label>
+        <div class="pill-row" id="engage-skill-pills">
+          <span class="pill unselected" onclick="selectPill(this,'engage-skill','speaking')">Speaking (default)</span>
+          <span class="pill unselected" onclick="selectPill(this,'engage-skill','listening')">Listening/video clip</span>
+          <span class="pill unselected" onclick="selectPill(this,'engage-skill','writing-anon')">Writing anonima</span>
+        </div>
+        <label class="field-label" style="margin-top:10px">Descrivi l'attività:</label>
+        <textarea id="engage-activity" rows="2" placeholder='"What did you do last weekend?" — pair Q&amp;A. No correction.'></textarea>
+        <label class="field-label">Perché rimuove il blocco:</label>
+        <input type="text" id="engage-rationale" placeholder="Es: students participate without needing the new structure yet" />
+      </div>
+    </div>
+    <div id="tab-study-in" style="display:none">
+      <div class="rule-blue">STUDY input — Reading (o Listening). Il pre-task è DENTRO questa fase, non è ENGAGE. Comprensione PRIMA della forma.</div>
+      <div class="card">
+        <div class="card-title" style="color:var(--blue)">Attività STUDY input</div>
+        <label class="field-label">Pre-task (2-5 min, con il testo davanti):</label>
+        <input type="text" id="pretask" placeholder='Look at the title and photo — what do you expect this text to be about?' />
+        <label class="field-label" style="margin-top:10px">Task principale:</label>
+        <textarea id="study-in-task" rows="2" placeholder='Read and insert the paragraph titles. / T/F/NG. / Complete with missing words.'></textarea>
+        <label class="field-label">Comprehension check (ponte obbligatorio prima del STUDY system):</label>
+        <input type="text" id="comp-check" placeholder='Answer questions 1-6. / Mark T/F/NG.' />
+        <div class="rule-blue">Il comprehension check è il ponte tra STUDY input e STUDY system. Non saltarlo mai.</div>
+      </div>
+    </div>
+    <div id="tab-study-sys" style="display:none">
+      <div class="rule-purple">STUDY system — Writing guidata (NON produzione libera) o drill (se Act orale). Accuracy focus.</div>
+      <div class="card">
+        <div class="card-title" style="color:var(--purple)">Attività STUDY system</div>
+        <label class="field-label">Tipo:</label>
+        <div class="pill-row" id="study-sys-type-pills">
+          <span class="pill unselected" onclick="selectPill(this,'sys-type','gap-fill')">Gap-fill</span>
+          <span class="pill unselected" onclick="selectPill(this,'sys-type','match')">Match word-definition</span>
+          <span class="pill unselected" onclick="selectPill(this,'sys-type','map')">Mappa concettuale</span>
+          <span class="pill unselected" onclick="selectPill(this,'sys-type','drill')">Meaningful drill</span>
+          <span class="pill unselected" onclick="selectPill(this,'sys-type','noticing')">Noticing</span>
+          <span class="pill unselected" onclick="selectPill(this,'sys-type','discovery')">Discovery</span>
+        </div>
+        <label class="field-label" style="margin-top:10px">Descrivi l'attività:</label>
+        <textarea id="study-sys-activity" rows="2" placeholder='Gap-fill: "Last weekend I ___ (go) to the beach with my family."'></textarea>
+      </div>
+    </div>
+    <div id="tab-activate" style="display:none">
+      <div class="rule-green">ACTIVATE — Personal: Speaking in coppia, no correzione. Task: skill dell'Act. Teacher: osservatore.</div>
+      <div class="card">
+        <div class="card-title" style="color:var(--green)">ACTIVATE personal (What about you?)</div>
+        <textarea id="activate-personal" rows="2" placeholder='"What about you? What did you do last weekend? Tell your partner." — pair, no correction.'></textarea>
+      </div>
+      <div class="card">
+        <div class="card-title" style="color:var(--teal)">ACTIVATE task (authentic product)</div>
+        <textarea id="activate-task" rows="2" placeholder='Write your own email to Marco about last weekend (Esame di Stato format).'></textarea>
+        <label class="field-label">Skill del task:</label>
+        <div class="pill-row" id="act-task-skill-pills">
+          <span class="pill unselected" onclick="selectPill(this,'act-task-skill','writing')">Writing</span>
+          <span class="pill unselected" onclick="selectPill(this,'act-task-skill','speaking')">Speaking</span>
+          <span class="pill unselected" onclick="selectPill(this,'act-task-skill','both')">Writing + Speaking</span>
+        </div>
+      </div>
+    </div>
+    <div class="ai-box">
+      <div class="ai-header"><span class="ai-dot" id="dot-3"></span>Assistente Harmer</div>
+      <div class="ai-body empty" id="ai-3">Compila le fasi ESA e premi Analizza.</div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-ai" onclick="analyzeStep(3)">Analizza coerenza ESA</button>
+      <button class="btn btn-outline" onclick="goStep(2)">← Indietro</button>
+      <button class="btn btn-primary" onclick="nextStep(3)">Genera LP completo →</button>
+    </div>
+  </div>
+
+  <!-- STEP 4: LP Review -->
+  <div class="panel" id="panel-4">
+    <div class="panel-title">Step 5 — LP completo</div>
+    <div class="panel-sub">Verifica finale. Puoi copiare questo schema e portarlo all'esame.</div>
+    <div id="lp-summary"></div>
+    <div id="balance-check"></div>
+    <div class="ai-box">
+      <div class="ai-header"><span class="ai-dot" id="dot-4"></span>Valutazione finale AI</div>
+      <div class="ai-body empty" id="ai-4">Premi "Valutazione finale" per un feedback completo.</div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-ai" onclick="finalReview()">Valutazione finale AI</button>
+      <button class="btn btn-outline" onclick="goStep(3)">← Modifica</button>
+      <button class="btn btn-primary" onclick="copyLP()">Copia LP</button>
+    </div>
+  </div>
+</div>
+</div>
+
+<script>
+const state={step:-1,topicType:'',topic:'',funcVerb:'',funcCompletion:'',commAct:'',actMode:'',skills:[],studyInputSkill:'',grammarSys:'',vocabSys:'',engageSkill:'',engageActivity:'',engageRationale:'',pretask:'',studyInTask:'',compCheck:'',studySysType:'',studySysActivity:'',activatePersonal:'',activateTask:'',actTaskSkill:'',bookContent:'',tracciaFiles:{}};
+
+const HARMER_SYSTEM=`You are an expert ELT methodology advisor specialising in Jeremy Harmer's approach to lesson planning. You have deep knowledge of:
+- The ESA framework (Engage-Study-Activate) and its three sequences
+- Language Skills: receptive (Reading, Listening) and productive (Speaking, Writing)
+- Language Systems: Grammar, Vocabulary, Pronunciation, Discourse
+- Language Functions and Communication Acts (notional-functional syllabus: Wilkins 1976)
+- The Function→Act→Skills→Systems→ESA derivation chain
+- Accuracy vs Fluency distinction
+- Comprehension check as bridge between STUDY input and STUDY system
+- The difference between ENGAGE (before text, emotional) and pre-task (inside STUDY input, cognitive)
+- Writing guidata as controlled writing (gap-fill, match) — NOT free production
+When analysing: check chain coherence, ESA balance, no grammar in ENGAGE, comprehension check present, ACTIVATE genuinely free. Give feedback in Italian. 3-5 bullets. Use ✓ ⚠ ✗.`;
+
+const TRACCIA_SYSTEM=`You are an expert ELT methodology advisor. Analyse an exam prompt and generate a complete Harmer lesson plan draft following Function Goal → Communication Act → Skills → Language Systems → ESA phases.
+Respond ONLY with valid JSON, no markdown fences, no extra text:
+{"topicType":"grammatical|cultural|mixed","topic":"short label","funcVerb":"one of: describe|narrate|express opinions|give advice|compare|request information|explain|argue|identify","funcCompletion":"rest of Function Goal","commAct":"realistic English sentence student produces","actMode":"written|oral|both","skills":["Reading","Speaking","Writing"],"studyInputSkill":"reading|listening|reading+listening","grammarSys":"grammar in Act sentence","vocabSys":"vocabulary in Act sentence","engageSkill":"speaking|listening|writing-anon","engageActivity":"full ENGAGE description — before text, no new grammar","engageRationale":"why it removes participation block","pretask":"pre-task inside STUDY with text in front","studyInTask":"main reading/listening task","compCheck":"comprehension check bridge","studySysType":"gap-fill|match|map|drill|noticing|discovery","studySysActivity":"guided writing or meaningful drill description","activatePersonal":"What about you? pair Speaking no correction","activateTask":"authentic final task","actTaskSkill":"writing|speaking|both","analysis":"3-4 bullet points in Italian explaining derivation choices"}
+Rules: funcVerb must be one of the listed options. Grammar/vocab come ONLY from Act sentence. ENGAGE before text no new grammar. STUDY input = Reading unless no grammar + oral Act. Comprehension check mandatory. STUDY system = guided writing not free production. ACTIVATE personal always Speaking pair. actTaskSkill matches actMode.`;
+
+function buildContext(){let c='';if(state.bookContent)c+='\n\nMATERIALE DAL LIBRO:\n'+state.bookContent.substring(0,2000);return c;}
+function buildLPSummary(){return`LP:\nFunction Goal: Students will be able to ${state.funcVerb} ${state.funcCompletion}\nCommunication Act: "${state.commAct}" (${state.actMode})\nSkills: ${state.skills.join(', ')}\nSTUDY input skill: ${state.studyInputSkill}\nGrammar: ${state.grammarSys}\nVocabulary: ${state.vocabSys}\nENGAGE: [${state.engageSkill}] ${state.engageActivity} — ${state.engageRationale}\nPre-task: ${state.pretask}\nSTUDY input task: ${state.studyInTask}\nComprehension check: ${state.compCheck}\nSTUDY system [${state.studySysType}]: ${state.studySysActivity}\nACTIVATE personal: ${state.activatePersonal}\nACTIVATE task [${state.actTaskSkill}]: ${state.activateTask}`;}
+
+async function callAI(prompt,dotId,outputId,sys){
+  const dot=document.getElementById(dotId),out=document.getElementById(outputId);
+  dot.classList.add('thinking');out.classList.remove('empty');out.textContent='Analisi in corso...';
+  try{
+    const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1000,system:sys||HARMER_SYSTEM,messages:[{role:'user',content:prompt}]})});
+    const d=await r.json();
+    const t=d.content?.map(b=>b.type==='text'?b.text:'').join('')||'Nessuna risposta.';
+    out.textContent=t;return t;
+  }catch(e){out.textContent='Errore di connessione. Riprova.';return null;}
+  finally{dot.classList.remove('thinking');}
+}
+
+async function generaLPBozza(){
+  const traccia=document.getElementById('traccia-input').value.trim();
+  if(!traccia){const out=document.getElementById('ai-traccia');out.textContent='⚠ Inserisci prima il testo della traccia.';out.classList.remove('empty');return;}
+  const level=document.getElementById('ctx-level').value,school=document.getElementById('ctx-school').value,age=document.getElementById('ctx-age').value,dur=document.getElementById('ctx-duration').value;
+  let extraFiles='';Object.values(state.tracciaFiles).forEach(f=>{extraFiles+='\n'+f.substring(0,600);});
+  const ctx=[level,school,age,dur].filter(Boolean).join(' | ');
+  const bookCtx=state.bookContent?'\n\nMATERIALE LIBRO:\n'+state.bookContent.substring(0,1000):'';
+  const prompt=`Analizza questa traccia d'esame e genera un LP Harmer completo in JSON:\n\nTRACCIA:\n${traccia}\n\nCONTESTO: ${ctx||'Non specificato'}${extraFiles?'\nFILE ALLEGATI:\n'+extraFiles:''}${bookCtx}`;
+  const dot=document.getElementById('dot-traccia'),out=document.getElementById('ai-traccia');
+  dot.classList.add('thinking');out.classList.remove('empty');out.textContent='Analisi traccia in corso — generazione LP bozza...';
+  document.getElementById('btn-genera').disabled=true;
+  try{
+    const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:2000,system:TRACCIA_SYSTEM,messages:[{role:'user',content:prompt}]})});
+    const data=await r.json();
+    const raw=data.content?.map(b=>b.type==='text'?b.text:'').join('')||'';
+    let parsed=null;
+    try{parsed=JSON.parse(raw.replace(/```json|```/g,'').trim());}
+    catch(e){out.textContent='Errore parsing risposta AI. Riprova con una traccia più dettagliata.\n\n'+raw.substring(0,200);return;}
+    applyDraftToState(parsed);
+    out.textContent=parsed.analysis||'Bozza generata.';
+    renderDraftChain(parsed);
+    document.getElementById('btn-go-step1').style.display='inline-flex';
+  }catch(e){out.textContent='Errore di connessione. Riprova.';}
+  finally{dot.classList.remove('thinking');document.getElementById('btn-genera').disabled=false;}
+}
+
+function setVal(id,v){const el=document.getElementById(id);if(el)el.value=v||'';}
+
+function applyDraftToState(d){
+  state.topicType=d.topicType||'';state.topic=d.topic||'';state.funcVerb=d.funcVerb||'';state.funcCompletion=d.funcCompletion||'';state.commAct=d.commAct||'';state.actMode=d.actMode||'';state.skills=d.skills||[];state.studyInputSkill=d.studyInputSkill||'reading';state.grammarSys=d.grammarSys||'';state.vocabSys=d.vocabSys||'';state.engageSkill=d.engageSkill||'speaking';state.engageActivity=d.engageActivity||'';state.engageRationale=d.engageRationale||'';state.pretask=d.pretask||'';state.studyInTask=d.studyInTask||'';state.compCheck=d.compCheck||'';state.studySysType=d.studySysType||'';state.studySysActivity=d.studySysActivity||'';state.activatePersonal=d.activatePersonal||'';state.activateTask=d.activateTask||'';state.actTaskSkill=d.actTaskSkill||'';
+  setVal('topic-input',d.topic);setVal('func-completion',d.funcCompletion);setVal('comm-act',d.commAct);setVal('grammar-sys',d.grammarSys);setVal('vocab-sys',d.vocabSys);setVal('engage-activity',d.engageActivity);setVal('engage-rationale',d.engageRationale);setVal('pretask',d.pretask);setVal('study-in-task',d.studyInTask);setVal('comp-check',d.compCheck);setVal('study-sys-activity',d.studySysActivity);setVal('activate-personal',d.activatePersonal);setVal('activate-task',d.activateTask);
+  const fv=document.getElementById('func-verb');if(fv&&d.funcVerb){for(let o of fv.options){if(o.value===d.funcVerb){fv.value=d.funcVerb;break;}}}
+  const colorMap={'topic-type':'amber','act-mode':'coral','study-input':'blue','engage-skill':'amber','sys-type':'purple','act-task-skill':'teal'};
+  [['topic-type-pills',d.topicType,'topic-type'],['act-mode-pills',d.actMode,'act-mode'],['study-input-pills',d.studyInputSkill,'study-input'],['engage-skill-pills',d.engageSkill,'engage-skill'],['study-sys-type-pills',d.studySysType,'sys-type'],['act-task-skill-pills',d.actTaskSkill,'act-task-skill']].forEach(([cid,val,grp])=>{
+    if(!val)return;
+    const c=document.getElementById(cid);if(!c)return;
+    c.querySelectorAll('.pill').forEach(p=>{
+      const oc=p.getAttribute('onclick')||'';
+      if(oc.includes(`'${val}'`)){p.className=`pill selected-${colorMap[grp]||'blue'}`;}else{p.className='pill unselected';}
+    });
+  });
+  if(d.skills&&d.skills.length){
+    state.skills=[];
+    document.querySelectorAll('#skills-pills .pill').forEach(p=>{
+      const sk=p.textContent.trim();
+      if(d.skills.includes(sk)){p.className=`pill selected-${sk==='Reading'?'blue':sk==='Listening'?'teal':sk==='Speaking'?'green':'purple'}`;state.skills.push(sk);}
+      else{p.className='pill unselected';}
+    });
+    const h=document.getElementById('skills-hint');h.textContent=`Skills: ${d.skills.join(', ')}. ${d.skills.length>=3?'Bilanciate.':'Aggiungi fino a 3.'}`;h.style.display='block';
+  }
+  if(d.topicType){const hints={grammatical:'Grammaticale: parti dalla funzione comunicativa, non dalla struttura.',cultural:'Culturale: individua la funzione comunicativa legata al contenuto.',mixed:'Misto: usa il contenuto come contesto e la grammar come strumento.'};const h=document.getElementById('topic-hint');h.textContent=hints[d.topicType]||'';h.style.display='block';}
+}
+
+function renderDraftChain(d){
+  const c=document.getElementById('draft-chain');
+  c.innerHTML=`
+    <div class="chain-row c-func"><span class="chain-label">Function Goal</span><span class="chain-value">Students will be able to <strong>${d.funcVerb}</strong> ${d.funcCompletion}</span></div>
+    <div class="chain-arrow">↓</div>
+    <div class="chain-row c-act"><span class="chain-label">Comm. Act</span><span class="chain-value">"${d.commAct}" <em style="color:#888;font-size:11px">(${d.actMode})</em></span></div>
+    <div class="chain-arrow">↓</div>
+    <div class="chain-row c-skills"><span class="chain-label">Skills</span><span class="chain-value">${(d.skills||[]).join(' · ')} &nbsp;|&nbsp; STUDY input: <strong>${d.studyInputSkill}</strong></span></div>
+    <div class="chain-arrow">↓</div>
+    <div class="chain-row c-sys"><span class="chain-label">Systems</span><span class="chain-value"><strong>Grammar:</strong> ${d.grammarSys} &nbsp;|&nbsp; <strong>Vocab:</strong> ${d.vocabSys}</span></div>
+    <div class="chain-arrow">↓</div>
+    <div class="chain-row c-esa"><span class="chain-label" style="color:var(--amber)">E — ENGAGE [${d.engageSkill}]</span><span class="chain-value">${d.engageActivity}</span></div>
+    <div class="chain-row c-esa"><span class="chain-label" style="color:var(--blue)">S — STUDY input</span><span class="chain-value"><em>Pre-task:</em> ${d.pretask}<br><em>Task:</em> ${d.studyInTask}<br><em>Comprension check:</em> ${d.compCheck}</span></div>
+    <div class="chain-row c-esa"><span class="chain-label" style="color:var(--purple)">S — STUDY system [${d.studySysType}]</span><span class="chain-value">${d.studySysActivity}</span></div>
+    <div class="chain-row c-esa"><span class="chain-label" style="color:var(--green)">A — ACTIVATE personal</span><span class="chain-value">${d.activatePersonal}</span></div>
+    <div class="chain-row c-esa"><span class="chain-label" style="color:var(--teal)">A — ACTIVATE task [${d.actTaskSkill}]</span><span class="chain-value">${d.activateTask}</span></div>`;
+  document.getElementById('draft-chain-container').style.display='block';
+}
+
+async function analyzeStep(step){
+  let prompt='';const ctx=buildContext();
+  if(step===0){
+    const tp=state.topicType,topic=document.getElementById('topic-input').value,verb=document.getElementById('func-verb').value,comp=document.getElementById('func-completion').value;
+    state.topic=topic;state.funcVerb=verb;state.funcCompletion=comp;
+    prompt=`Analizza questo Function Goal:\nTipo: ${tp}\nTema: "${topic}"\nFunction Goal: "Students will be able to ${verb} ${comp}"\n1. Il verbo è comunicativo?\n2. È concreto abbastanza?\n3. Suggerisci miglioramenti.${ctx}`;
+    await callAI(prompt,'dot-0','ai-0');
+  }else if(step===1){
+    const act=document.getElementById('comm-act').value;state.commAct=act;
+    prompt=`Analizza il Communication Act:\nFunction Goal: "Students will be able to ${state.funcVerb} ${state.funcCompletion}"\nAct: "${act}" (${state.actMode})\n1. Coerente col Function Goal?\n2. Quali skills e grammar contiene?\n3. È realistico?${ctx}`;
+    await callAI(prompt,'dot-1','ai-1');
+  }else if(step===2){
+    state.grammarSys=document.getElementById('grammar-sys').value;state.vocabSys=document.getElementById('vocab-sys').value;
+    prompt=`Verifica Skills e Systems:\n${buildLPSummary()}\n1. Skills derivano dall'Act?\n2. Grammar e vocab sono SOLO quelli nell'Act?\n3. Scelta Reading/Listening giustificata?\n4. Almeno 3 skills?${ctx}`;
+    await callAI(prompt,'dot-2','ai-2');
+  }else if(step===3){
+    state.engageActivity=document.getElementById('engage-activity').value;state.engageRationale=document.getElementById('engage-rationale').value;state.pretask=document.getElementById('pretask').value;state.studyInTask=document.getElementById('study-in-task').value;state.compCheck=document.getElementById('comp-check').value;state.studySysActivity=document.getElementById('study-sys-activity').value;state.activatePersonal=document.getElementById('activate-personal').value;state.activateTask=document.getElementById('activate-task').value;
+    prompt=`Verifica coerenza ESA:\n${buildLPSummary()}\n1. ENGAGE senza grammar nuova?\n2. Pre-task dentro STUDY (non ENGAGE)?\n3. Comprehension check presente?\n4. STUDY system = Writing guidata non produzione libera?\n5. ACTIVATE genuinamente comunicativo?${ctx}`;
+    await callAI(prompt,'dot-3','ai-3');
+  }
+}
+
+async function finalReview(){
+  generateLPSummary();
+  const prompt=`Valutazione finale LP Harmer:\n${buildLPSummary()}\n1. Coerenza catena Function→Act→Skills→Systems→ESA\n2. Bilanciamento 4 skills\n3. Correttezza fasi ESA\n4. Punti di forza\n5. 2-3 cose da migliorare${buildContext()}`;
+  await callAI(prompt,'dot-4','ai-4');
+}
+
+function generateLPSummary(){
+  document.getElementById('lp-summary').innerHTML=`
+    <div class="lp-block lp-E"><div class="lp-block-title">E — Engage [${state.engageSkill||'Speaking'}] &bull; 10-15 min</div><div class="lp-block-content"><strong>Function Goal:</strong> Students will be able to ${state.funcVerb} ${state.funcCompletion}<br><strong>Activity:</strong> ${state.engageActivity||'—'}<br><strong>Rationale:</strong> ${state.engageRationale||'—'}</div></div>
+    <div class="lp-block lp-SI"><div class="lp-block-title">S — Study input [${state.studyInputSkill||'Reading'}]</div><div class="lp-block-content"><strong>Pre-task:</strong> ${state.pretask||'—'}<br><strong>Task:</strong> ${state.studyInTask||'—'}<br><strong>Comprehension check:</strong> ${state.compCheck||'—'}</div></div>
+    <div class="lp-block lp-SS"><div class="lp-block-title">S — Study system [${state.studySysType||'—'}]</div><div class="lp-block-content"><strong>Grammar:</strong> ${state.grammarSys||'—'}<br><strong>Vocabulary:</strong> ${state.vocabSys||'—'}<br><strong>Activity:</strong> ${state.studySysActivity||'—'}</div></div>
+    <div class="lp-block lp-AP"><div class="lp-block-title">A — Activate personal [Speaking] &bull; no correzione</div><div class="lp-block-content">${state.activatePersonal||'—'}</div></div>
+    <div class="lp-block lp-AT"><div class="lp-block-title">A — Activate task [${state.actTaskSkill||'—'}] &bull; authentic product</div><div class="lp-block-content"><strong>Communication Act:</strong> "${state.commAct||'—'}"<br><strong>Task:</strong> ${state.activateTask||'—'}</div></div>`;
+  const sc=state.skills.length,hc=state.compCheck.length>5,he=state.engageActivity.length>5,hp=state.pretask.length>5,ha=state.activateTask.length>5;
+  const items=[[sc>=3,sc>=3?`${sc} skills coinvolte`:`Solo ${sc} skill — aggiungi`],[hc,hc?'Comprehension check presente':'Comprehension check MANCANTE'],[he,he?'ENGAGE definito':'ENGAGE non descritto'],[hp,hp?'Pre-task definito':'Pre-task mancante'],[ha,ha?'ACTIVATE task definito':'ACTIVATE task mancante']];
+  document.getElementById('balance-check').innerHTML='<div class="card"><div class="card-title">Checklist di coerenza</div>'+items.map(([ok,msg])=>`<div class="check-row"><div class="check-icon ${ok?'check-ok':'check-warn'}">${ok?'✓':'!'}</div><span>${msg}</span></div>`).join('')+'</div>';
+}
+
+function goStep(n){
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.getElementById('panel-'+n).classList.add('active');
+  document.querySelectorAll('.step-btn').forEach(b=>{b.classList.remove('active');if(parseInt(b.dataset.step)<n)b.classList.add('done');else b.classList.remove('done');});
+  const ab=document.querySelector(`[data-step="${n}"]`);if(ab)ab.classList.add('active');
+  document.getElementById('progress').style.width=(n<0?0:(n+1)/5*100)+'%';
+  state.step=n;if(n===4)generateLPSummary();window.scrollTo(0,0);
+}
+function nextStep(n){goStep(n+1);}
+
+function selectPill(el,group,val){
+  document.querySelectorAll(`[onclick*="selectPill(this,'${group}'"]`).forEach(p=>p.className='pill unselected');
+  const cm={'topic-type':'amber','act-mode':'coral','study-input':'blue','engage-skill':'amber','sys-type':'purple','act-task-skill':'teal'};
+  el.className=`pill selected-${cm[group]||'blue'}`;
+  state[group.replace(/-([a-z])/g,(_,c)=>c.toUpperCase())]=val;
+  if(group==='topic-type'){const hints={grammatical:'Grammaticale: parti dalla funzione comunicativa, non dalla struttura.',cultural:'Culturale: individua la funzione comunicativa legata al contenuto.',mixed:'Misto: usa il contenuto come contesto e la grammar come strumento.'};const h=document.getElementById('topic-hint');h.textContent=hints[val];h.style.display='block';}
+}
+
+function toggleSkill(el,skill){
+  const i=state.skills.indexOf(skill);
+  if(i>-1){state.skills.splice(i,1);el.className='pill unselected';}
+  else{state.skills.push(skill);el.className=`pill selected-${skill==='Reading'?'blue':skill==='Listening'?'teal':skill==='Speaking'?'green':'purple'}`;}
+  const h=document.getElementById('skills-hint');
+  if(state.skills.length>0){h.textContent=`Skills: ${state.skills.join(', ')}. ${state.skills.length>=3?'Bilanciate.':'Aggiungi fino a 3.'}`;h.style.display='block';}else h.style.display='none';
+}
+
+function switchTab(el,tab){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));el.classList.add('active');
+  ['engage','study-in','study-sys','activate'].forEach(t=>{const e=document.getElementById('tab-'+t);if(e)e.style.display=t===tab?'block':'none';});
+}
+
+function handleFile(e){
+  const file=e.target.files[0];if(!file)return;
+  document.getElementById('book-name-display').innerHTML=`<div class="book-name">${file.name}</div>`;
+  document.getElementById('book-zone').classList.add('has-content');
+  const r=new FileReader();
+  r.onload=ev=>{state.bookContent=typeof ev.target.result==='string'?ev.target.result.substring(0,3000):`[${file.name}]`;document.getElementById('book-paste').value=state.bookContent.substring(0,500)+'...';};
+  if(file.type.startsWith('image/'))r.readAsDataURL(file);else r.readAsText(file);
+}
+
+function handleTracciaFile(e,n){
+  const file=e.target.files[0];if(!file)return;
+  document.getElementById('slot-'+n).classList.add('loaded');
+  document.getElementById('sl'+n).textContent=file.name;
+  const r=new FileReader();
+  r.onload=ev=>{state.tracciaFiles[n]=typeof ev.target.result==='string'?ev.target.result.substring(0,800):`[${file.name}]`;};
+  if(file.type.startsWith('image/'))r.readAsDataURL(file);else r.readAsText(file);
+}
+
+function updateBookContent(){
+  state.bookContent=document.getElementById('book-paste').value;
+  if(state.bookContent.length>10){document.getElementById('book-zone').classList.add('has-content');document.getElementById('book-name-display').innerHTML='<div class="book-name">Testo incollato</div>';}
+}
+
+function copyLP(){
+  const lines=[`LP — Function Goal: Students will be able to ${state.funcVerb} ${state.funcCompletion}`,`Communication Act: "${state.commAct}" (${state.actMode})`,`Skills: ${state.skills.join(', ')}`,'',`ENGAGE [${state.engageSkill||'Speaking'}]: ${state.engageActivity}`,`  Rationale: ${state.engageRationale}`,'',`STUDY input [${state.studyInputSkill||'Reading'}]:`,`  Pre-task: ${state.pretask}`,`  Task: ${state.studyInTask}`,`  Comprehension check: ${state.compCheck}`,'',`STUDY system [${state.studySysType}]: ${state.studySysActivity}`,`  Grammar: ${state.grammarSys}`,`  Vocabulary: ${state.vocabSys}`,'',`ACTIVATE personal [Speaking]: ${state.activatePersonal}`,`ACTIVATE task [${state.actTaskSkill}]: ${state.activateTask}`];
+  navigator.clipboard.writeText(lines.join('\n')).then(()=>{const b=event.target;b.textContent='Copiato!';setTimeout(()=>b.textContent='Copia LP',2000);});
+}
+
+function resetAll(){
+  Object.assign(state,{step:-1,topicType:'',topic:'',funcVerb:'',funcCompletion:'',commAct:'',actMode:'',skills:[],studyInputSkill:'',grammarSys:'',vocabSys:'',engageSkill:'',engageActivity:'',engageRationale:'',pretask:'',studyInTask:'',compCheck:'',studySysType:'',studySysActivity:'',activatePersonal:'',activateTask:'',actTaskSkill:'',bookContent:'',tracciaFiles:{}});
+  document.querySelectorAll('input[type=text],textarea,select').forEach(el=>el.value='');
+  document.querySelectorAll('.pill').forEach(p=>p.className='pill unselected');
+  document.querySelectorAll('.ai-body').forEach(el=>{el.textContent='';el.classList.add('empty');});
+  document.getElementById('topic-hint').style.display='none';
+  document.getElementById('skills-hint').style.display='none';
+  document.getElementById('book-zone').classList.remove('has-content');
+  document.getElementById('book-name-display').innerHTML='';
+  document.getElementById('draft-chain-container').style.display='none';
+  document.getElementById('btn-go-step1').style.display='none';
+  document.getElementById('btn-genera').disabled=false;
+  [1,2,3,4].forEach(n=>{document.getElementById('slot-'+n).classList.remove('loaded');document.getElementById('sl'+n).textContent=['Testo / brano principale','Materiale grammaticale','Immagini / altro','Dispense / note'][n-1];});
+  goStep(-1);
+}
+</script>
+</body>
+</html>
